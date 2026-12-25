@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - uses: AndreBaltazar8/setup-abla@f13f659af61ed16f0f2568964ff5b5f3344ec70a # main, signed Abla v0.2.67 support
         with:
-          version: '0.2.67'
+          version: '0.2.96'
       - name: Envelopes, faults, WS-Security, WSDL and generated clients
         run: make test COMPILER=ablac
       - name: AT's WSDLs against a local mutual-TLS server
