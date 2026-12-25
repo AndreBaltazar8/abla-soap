@@ -1,3 +1,4 @@
+# The adjacent lock links to the repository lock so this test resolves the same XML revision.
 # Only this test reads files at compile time: the library itself asks for nothing, so a program using it needn't grant it.
 entry = "generate_test.ab"
 compileCapabilities = ["filesystem.read"]

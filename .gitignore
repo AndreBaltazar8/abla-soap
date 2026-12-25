@@ -1,4 +1,5 @@
 /build/
 /.abla/
+/tests/compile-time/.abla/
 /.wsdls/
 /vendor/
