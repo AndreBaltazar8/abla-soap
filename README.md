@@ -116,6 +116,9 @@ compile fun shopClient(): string =
 ## By hand
 
 ```abla
+import github("AndreBaltazar8/abla-soap")
+import "abla/io"
+
 var out = soapWriter(soap12)
 out.startBody()
 out.xml.startElement("m:Ping")
