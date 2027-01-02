@@ -17,6 +17,42 @@ entities, and it fetches nothing it isn't told to.
 | `.../generate` | `wsdlGenerate`, `wsdlGenerateFrom`: Abla source from it |
 | `.../tls` | `soapHttpsClient`, `soapMutualTlsClientPem`, `soapMutualTlsClientPkcs12`. TLS is abla/tls/pure: no OpenSSL |
 
+## Start
+
+With [Abla](https://abla.dev) installed, make a project and add the package:
+
+```sh
+ablac new my-app
+cd my-app
+ablac package add AndreBaltazar8/abla-soap
+```
+
+Replace `src/main.ab` with this program, which writes a request and reads an answer:
+
+```abla
+import github("AndreBaltazar8/abla-soap")
+import "abla/io"
+
+fun main: int {
+    var out = soapWriter(soap12)
+    out.startBody()
+    out.xml.startElement("m:Ping")
+    out.xml.namespace("m", "urn:m")
+    out.xml.endElement()
+    val written = out.finish()
+    if (!written.succeeded) return 1
+    println(written.text)
+
+    val envelope = soapParse(written.text).envelope
+    if (envelope == null) return 1
+    val fault = envelope.fault
+    println(if (fault == null) "no fault" else "${fault.code.local}: ${fault.message}")
+    0
+}
+```
+
+For a real service, generate a client from its WSDL.
+
 ## A typed client
 
 ```sh
