@@ -2,6 +2,7 @@
 export import "envelope.ab"
 export import "decode.ab"
 export import "wssecurity.ab"
+import "abla/array"
 import "abla/http"
 import "abla/text"
 
@@ -102,7 +103,7 @@ fun soapHttpHeaders(version: SoapVersion, action: string, extra: array<HttpHeade
         headers.append(HttpHeader("Content-Type", "application/soap+xml; charset=utf-8$quoted"))
     }
     headers.append(HttpHeader("Accept", "${version.mediaType}, text/xml"))
-    for (h in extra) headers.append(h)
+    headers.appendAll(extra)
     headers
 }
 

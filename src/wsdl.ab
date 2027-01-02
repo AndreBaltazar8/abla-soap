@@ -1,5 +1,6 @@
 // WSDL 1.1 and the XML Schema inside it, read into a model for the generator. A bounded reader: no DOCTYPE, no entity, and
 // nothing fetched. An import is read only through the resolver it's given, and by default there is none.
+import "abla/array"
 import "envelope.ab"
 import "abla/text"
 
@@ -279,10 +280,10 @@ class WsdlReader(
             return
         }
         val saved: array<XmlElement> = []
-        for (e in scope) saved.append(e)
+        saved.appendAll(scope)
         scope.clear()
         schemaWith(root, if (own == "") target else own, root.attributeValue("elementFormDefault") == "qualified", root.attributeValue("attributeFormDefault") == "qualified")
-        for (e in saved) scope.append(e)
+        scope.appendAll(saved)
         return
     }
 
@@ -449,12 +450,12 @@ class WsdlReader(
                     val imported = readImported(nested)
                     if (imported != null) {
                         val saved: array<XmlElement> = []
-                        for (e in scope) saved.append(e)
+                        saved.appendAll(scope)
                         scope.clear()
                         if (imported.localName == "schema" && imported.namespaceUri == xsdNamespace) schema(imported)
                         else definitions(imported, nested)
                         scope.clear()
-                        for (e in saved) scope.append(e)
+                        scope.appendAll(saved)
                     }
                 }
             } else if (kind == "types") {

@@ -1,6 +1,7 @@
 // What generated clients read with: a tree into typed values, with the problems noted and not thrown. Elements are matched
 // by namespace, and then by local name alone, as servers aren't always faithful to their own form attributes.
 export import "envelope.ab"
+import "abla/array"
 import "abla/crypto"
 import "abla/bytes"
 import "abla/text"
@@ -181,8 +182,7 @@ fun soapAtLeastOne(var d: SoapDecoder, count: int, path: string): void {
 fun soapOthers(element: XmlElement, known: array<string>): array<XmlElement> {
     val others: array<XmlElement> = []
     for (child in element.elements()) {
-        var isKnown = false
-        for (name in known) if (name == child.localName) isKnown = true
+        val isKnown = known.contains(child.localName)
         if (!isKnown) others.append(child)
     }
     others

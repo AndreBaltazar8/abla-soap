@@ -1,6 +1,7 @@
 // Typed Abla clients from a WSDL: a class for each complex type, functions that write and read them, and a client class for
 // each SOAP binding, as source text for a file (tools/wsdl2abla) or a generated module (compiler.generateModule).
 export import "wsdl.ab"
+import "abla/array"
 import "envelope.ab"
 import "abla/bytes"
 import "abla/text"
@@ -40,7 +41,7 @@ private val genKeywords = ["as", "async", "await", "borrow", "break", "class", "
 private val genReservedTypes = ["Map", "Cell", "Shared", "Mutex", "Weak", "Generator", "Task"]
 
 private fun genIsIdent(c: int, first: bool): bool =
-    (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95 || (!first && c >= 48 && c <= 57)
+    asciiIsLetter(c) || c == 95 || (!first && asciiIsDigit(c))
 
 // Whatever a WSDL names, an Abla identifier: nothing from it reaches the source any other way.
 private fun genSanitize(text: string): string {
@@ -58,11 +59,8 @@ private fun genSanitize(text: string): string {
     if (text.size == 0) "_" else out.toText()
 }
 
-private fun genIsLower(c: int): bool = c >= 97 && c <= 122
-private fun genIsUpper(c: int): bool = c >= 65 && c <= 90
-
 private fun genUpperFirst(text: string): string {
-    if (text.size == 0 || !genIsLower(text[0])) return text
+    if (text.size == 0 || !asciiIsLower(text[0])) return text
     val out = byteBuffer()
     out.appendByteValue(text[0] - 32)
     out.appendText(text.slice(1, text.size))
@@ -72,9 +70,9 @@ private fun genUpperFirst(text: string): string {
 // ATCUD to atcud, ATDocCodeID to atDocCodeID, Line to line.
 private fun genLowerFirst(text: string): string {
     var run = 0
-    while (run < text.size && genIsUpper(text[run])) run = run + 1
+    while (run < text.size && asciiIsUpper(text[run])) run = run + 1
     if (run == 0) return text
-    val lowered = if (run > 1 && run < text.size && genIsLower(text[run])) run - 1 else run
+    val lowered = if (run > 1 && run < text.size && asciiIsLower(text[run])) run - 1 else run
     val out = byteBuffer()
     var at = 0
     while (at < text.size) {
@@ -269,7 +267,7 @@ class Generator(
                 }
             }
         }
-        for (f in t.fields) fields.append(f)
+        fields.appendAll(t.fields)
         content
     }
 
@@ -358,7 +356,7 @@ class Generator(
         val raw: array<XsdField> = []
         val t = cls.type
         val content: GenType? = if (t != null) flatten(t, raw, 0) else null
-        for (f in cls.rawFields) raw.append(f)
+        raw.appendAll(cls.rawFields)
         val expanded: array<XsdField> = []
         expand(raw, expanded, 0)
         var idents: Map<string, bool> = Map()
@@ -814,7 +812,7 @@ fun wsdlGenerate(definitions: WsdlDefinitions, options: WsdlGenerateOptions = Ws
     g0.run()
     val problem = g0.problem
     if (problem != null) return WsdlGenerateResult(false, "", problem, g0.notes)
-    for (n in definitions.notes) g0.notes.append(n)
+    g0.notes.appendAll(definitions.notes)
     WsdlGenerateResult(true, g0.source(), null, g0.notes)
 }
 

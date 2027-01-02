@@ -1,6 +1,7 @@
 // Local AT stand-in shared with NovaKind. Mutual TLS; OpenSSL independently opens the WS-Security token.
 // FOLDER PORT [soap]: PORT=0 chooses a free port; writes FOLDER/port and FOLDER/ready. `soap` keeps the library's
 // strict generated-client fixture (username, certificate subject, schema and fixed answers). Otherwise models series and transport.
+import "abla/array"
 import github("AndreBaltazar8/abla-xml")
 import "abla/tls/pure"
 import "abla/crypto/x509"
@@ -75,8 +76,7 @@ fun with(value: Json, names: array<string>, values: array<string>): Json {
     val keys: array<string> = []
     val items: array<Json> = []
     for (key in value.keys) {
-        var replaced = false
-        for (name in names) if (name == key) replaced = true
+        val replaced = names.contains(key)
         if (!replaced) { keys.append(key); items.append(value.get(key)) }
     }
     var i = 0

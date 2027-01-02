@@ -1,5 +1,6 @@
 // SOAP envelopes on abla-xml: writing them in order, and parsing them into headers, a body and a fault.
 export import github("AndreBaltazar8/abla-xml")
+import "abla/array"
 import "abla/text"
 
 val soap11Namespace = "http://schemas.xmlsoap.org/soap/envelope/"
@@ -221,7 +222,7 @@ private fun soapFaultCode(text: string, element: XmlElement, outer: array<XmlEle
 
 private fun soapWith(outer: array<XmlElement>, element: XmlElement): array<XmlElement> {
     val all: array<XmlElement> = []
-    for (e in outer) all.append(e)
+    all.appendAll(outer)
     all.append(element)
     all
 }
@@ -239,7 +240,7 @@ private fun soapParseFault12(fault: XmlElement, outer: array<XmlElement>): SoapF
     var code = SoapFaultCode("", "", "")
     val subcodes: array<SoapFaultCode> = []
     val scope: array<XmlElement> = []
-    for (e in outer) scope.append(e)
+    scope.appendAll(outer)
     scope.append(fault)
     var level = fault.child("Code", ns)
     var first = true
@@ -260,7 +261,7 @@ private fun soapParseFault12(fault: XmlElement, outer: array<XmlElement>): SoapF
     if (reason != null) {
         for (text in reason.elements("Text", ns)) reasons.append(SoapFaultReason(text.attributeValue("lang", "", soapXmlNamespace), text.text()))
     }
-    SoapFault(soap12, code, subcodes, if (reasons.size > 0) reasons[0].text else "", reasons, fault.childText("Role", ns), fault.childText("Node", ns), fault.child("Detail", ns))
+    SoapFault(soap12, code, subcodes, reasons.first()?.text ?? "", reasons, fault.childText("Role", ns), fault.childText("Node", ns), fault.child("Detail", ns))
 }
 
 fun soapParse(source: string, options: SoapParseOptions = SoapParseOptions()): SoapParseResult {
