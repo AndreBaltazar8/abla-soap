@@ -1,5 +1,8 @@
 name = "abla-soap"
 version = "0.1.0"
+description = "SOAP 1.1 and 1.2 client, WS-Security and typed clients from WSDL"
+license = "MPL-2.0"
+compiler = ">=0.2.96"
 entry = "src/soap.ab"
 visibility = "imports"
 
